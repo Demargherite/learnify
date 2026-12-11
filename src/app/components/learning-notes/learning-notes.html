@@ -1,0 +1,391 @@
+<div class="notes-page">
+  @if (learningError) {
+    <div class="api-error" role="alert">{{ learningError }}</div>
+  }
+
+  <!-- PAGE HEADING -->
+  <section class="page-heading">
+
+    <div>
+      <span class="eyebrow">YOUR KNOWLEDGE SPACE</span>
+
+      <h1>Learning Notes</h1>
+
+      <p>
+        Capture your ideas, organise your knowledge and keep track of what you learn.
+      </p>
+    </div>
+
+    <div class="heading-icon">
+      ✎
+    </div>
+
+  </section>
+
+
+  <!-- STATISTICS -->
+  <section class="stats-grid">
+
+    <div class="stat-card">
+
+      <div class="stat-icon purple">▤</div>
+
+      <div>
+        <span>Total Notes</span>
+        <h2>{{ totalNotes }}</h2>
+      </div>
+
+    </div>
+
+
+    <div class="stat-card">
+
+      <div class="stat-icon orange">⌑</div>
+
+      <div>
+        <span>Pinned Notes</span>
+        <h2>{{ pinnedNotes }}</h2>
+      </div>
+
+    </div>
+
+
+    <div class="stat-card">
+
+      <div class="stat-icon pink">♡</div>
+
+      <div>
+        <span>Favourites</span>
+        <h2>{{ favoriteNotes }}</h2>
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- CREATE NOTE -->
+  <section class="create-section">
+
+    <div class="section-heading">
+
+      <div>
+        <h2>Create a new note</h2>
+        <p>Write down something you have learned today.</p>
+      </div>
+
+      <span class="section-icon">＋</span>
+
+    </div>
+
+
+    <form class="note-form" (ngSubmit)="addNote()">
+
+      <div class="form-group">
+
+        <label for="noteTitle">Note Title</label>
+
+        <input
+          id="noteTitle"
+          type="text"
+          name="noteTitle"
+          [(ngModel)]="newTitle"
+          placeholder="e.g. Angular Signals"
+          required
+        />
+
+      </div>
+
+
+      <div class="form-group">
+
+        <label for="noteContent">Your Notes</label>
+
+        <textarea
+          id="noteContent"
+          name="noteContent"
+          [(ngModel)]="newContent"
+          placeholder="Write down your learning notes here..."
+          rows="5"
+          required
+        ></textarea>
+
+      </div>
+
+
+      <div class="form-footer">
+
+        <span class="helper-text">
+          ✦ Your notes are saved automatically.
+        </span>
+
+        <button
+          type="submit"
+          class="primary-button"
+          [disabled]="!newTitle.trim() || !newContent.trim()"
+        >
+          <span>＋</span>
+          Save Note
+        </button>
+
+      </div>
+
+    </form>
+
+  </section>
+
+
+  <!-- NOTES COLLECTION -->
+  <section class="notes-section">
+
+    <div class="section-heading notes-heading">
+
+      <div>
+        <h2>Your Collection</h2>
+        <p>Browse and manage your learning notes.</p>
+      </div>
+
+      <span class="notes-count">
+        {{ filteredNotes().length }} notes
+      </span>
+
+    </div>
+
+
+    <!-- SEARCH AND FILTER -->
+    <div class="notes-toolbar">
+
+      <div class="search-box">
+
+        <span>⌕</span>
+
+        <input
+          type="text"
+          placeholder="Search your notes..."
+          [ngModel]="searchTerm()"
+          (ngModelChange)="searchTerm.set($event)"
+          [ngModelOptions]="{ standalone: true }"
+        />
+
+      </div>
+
+
+      <div class="filter-tabs">
+
+        <button
+          type="button"
+          [class.active]="activeFilter() === 'all'"
+          (click)="setFilter('all')"
+        >
+          All Notes
+        </button>
+
+
+        <button
+          type="button"
+          [class.active]="activeFilter() === 'pinned'"
+          (click)="setFilter('pinned')"
+        >
+          Pinned
+        </button>
+
+
+        <button
+          type="button"
+          [class.active]="activeFilter() === 'favorites'"
+          (click)="setFilter('favorites')"
+        >
+          Favourites
+        </button>
+
+      </div>
+
+    </div>
+
+
+    <!-- NOTES GRID -->
+    @if (filteredNotes().length > 0) {
+
+      <div class="notes-grid">
+
+        @for (note of filteredNotes(); track note.id) {
+
+          <article class="note-card">
+
+            @if (editingId() === note.id) {
+
+              <!-- EDIT MODE -->
+              <div class="edit-form">
+
+                <span class="edit-label">EDITING NOTE</span>
+
+                <input
+                  type="text"
+                  [(ngModel)]="editTitle"
+                  [ngModelOptions]="{ standalone: true }"
+                  placeholder="Note title"
+                />
+
+                <textarea
+                  [(ngModel)]="editContent"
+                  [ngModelOptions]="{ standalone: true }"
+                  rows="6"
+                  placeholder="Note content"
+                ></textarea>
+
+
+                <div class="edit-actions">
+
+                  <button
+                    type="button"
+                    class="save-button"
+                    (click)="saveEdit(note.id)"
+                    [disabled]="!editTitle.trim() || !editContent.trim()"
+                  >
+                    Save Changes
+                  </button>
+
+
+                  <button
+                    type="button"
+                    class="cancel-button"
+                    (click)="cancelEdit()"
+                  >
+                    Cancel
+                  </button>
+
+                </div>
+
+              </div>
+
+            } @else {
+
+              <!-- NOTE HEADER -->
+              <div class="note-card-top">
+
+                <div class="note-category">
+
+                  <span class="note-dot"></span>
+
+                  LEARNING NOTE
+
+                </div>
+
+
+                <div class="note-actions">
+
+                  <button
+                    type="button"
+                    class="icon-button"
+                    [class.selected]="note.pinned"
+                    (click)="togglePinned(note.id)"
+                    [attr.aria-label]="note.pinned ? 'Unpin note' : 'Pin note'"
+                    title="Pin note"
+                  >
+                    ⌑
+                  </button>
+
+
+                  <button
+                    type="button"
+                    class="icon-button favorite-button"
+                    [class.selected]="note.favorite"
+                    (click)="toggleFavorite(note.id)"
+                    [attr.aria-label]="note.favorite ? 'Remove favourite' : 'Add favourite'"
+                    title="Favourite note"
+                  >
+                    {{ note.favorite ? '♥' : '♡' }}
+                  </button>
+
+                </div>
+
+              </div>
+
+
+              <!-- NOTE CONTENT -->
+              <div class="note-content">
+
+                <h3>{{ note.title }}</h3>
+
+                <p>{{ note.content }}</p>
+
+              </div>
+
+
+              <!-- NOTE FOOTER -->
+              <div class="note-footer">
+
+                <span class="note-date">
+
+                  {{ note.updatedAt
+                    ? (note.updatedAt | date:'dd MMM yyyy')
+                    : 'Recently added'
+                  }}
+
+                </span>
+
+
+                <div class="footer-actions">
+
+                  <button
+                    type="button"
+                    class="text-button"
+                    (click)="startEditing(note.id, note.title, note.content)"
+                  >
+                    Edit
+                  </button>
+
+
+                  <button
+                    type="button"
+                    class="text-button delete-button"
+                    (click)="deleteNote(note.id)"
+                  >
+                    Delete
+                  </button>
+
+                </div>
+
+              </div>
+
+            }
+
+          </article>
+
+        }
+
+      </div>
+
+    } @else {
+
+      <!-- EMPTY STATE -->
+      <div class="empty-state">
+
+        <div class="empty-icon">✎</div>
+
+
+        @if (searchTerm() || activeFilter() !== 'all') {
+
+          <h3>No matching notes found</h3>
+
+          <p>
+            Try another search term or select a different filter.
+          </p>
+
+        } @else {
+
+          <h3>Your notes space is empty</h3>
+
+          <p>
+            Start capturing your knowledge by creating your first learning note.
+          </p>
+
+        }
+
+      </div>
+
+    }
+
+  </section>
+
+</div>

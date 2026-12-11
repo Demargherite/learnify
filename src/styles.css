@@ -1,1 +1,76 @@
-/* You can add global styles to this file, and also import other style files */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+  color-scheme: dark;
+
+  --bg-main: #101116;
+  --bg-sidebar: #15161d;
+  --bg-card: #1a1b24;
+  --bg-card-hover: #22232e;
+  --bg-input: #22232e;
+
+  --primary: #9585ff;
+  --primary-hover: #7968ed;
+  --primary-soft: rgba(149, 133, 255, 0.13);
+
+  --text-primary: #f3f1ff;
+  --text-secondary: #a09fb4;
+  --text-muted: #747489;
+
+  --border: #2a2b37;
+
+  --success: #55c99a;
+  --warning: #efb66d;
+  --info: #71a9f5;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: 'Inter', sans-serif;
+  background: var(--bg-main);
+  color: var(--text-primary);
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+  background: rgba(149, 133, 255, 0.3);
+}
+* { box-sizing: border-box; }
+
+.api-error,
+.api-status {
+  margin-bottom: 16px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+.api-error {
+  background: rgba(255, 107, 107, 0.12);
+  color: #ffb0b0;
+}
+
+.api-status {
+  background: rgba(149, 133, 255, 0.12);
+  color: #c1b8ff;
+}

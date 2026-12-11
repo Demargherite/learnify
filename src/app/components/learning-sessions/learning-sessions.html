@@ -1,0 +1,335 @@
+<div class="sessions-container">
+  @if (learningError) {
+    <div class="api-error" role="alert">{{ learningError }}</div>
+  }
+
+  <!-- Page Header -->
+  <section class="page-heading">
+
+    <div>
+      <span class="eyebrow">LEARNING MANAGEMENT</span>
+      <h1>Learning Sessions</h1>
+      <p>Organise your learning activities and track your progress.</p>
+    </div>
+
+    <div class="heading-badge">
+      <span class="badge-dot"></span>
+      Personal workspace
+    </div>
+
+  </section>
+
+  <!-- Statistics -->
+  <section class="session-stats">
+
+    <article class="session-stat-card">
+      <div class="stat-icon purple-icon">▤</div>
+      <div>
+        <span>Total sessions</span>
+        <strong>{{ totalSessions }}</strong>
+      </div>
+    </article>
+
+    <article class="session-stat-card">
+      <div class="stat-icon green-icon">✓</div>
+      <div>
+        <span>Completed</span>
+        <strong>{{ completedSessions }}</strong>
+      </div>
+    </article>
+
+    <article class="session-stat-card">
+      <div class="stat-icon orange-icon">◷</div>
+      <div>
+        <span>Pending</span>
+        <strong>{{ pendingSessions }}</strong>
+      </div>
+    </article>
+
+    <article class="session-stat-card">
+      <div class="stat-icon blue-icon">↗</div>
+      <div>
+        <span>Completion rate</span>
+        <strong>{{ progressPercentage }}%</strong>
+      </div>
+    </article>
+
+  </section>
+
+  <!-- Add Session Form -->
+  <section class="form-panel">
+
+    <div class="form-heading">
+      <div class="form-heading-icon">＋</div>
+
+      <div>
+        <h2>Create a learning session</h2>
+        <p>Add a new topic or activity to your learning journey.</p>
+      </div>
+    </div>
+
+    <form (ngSubmit)="addSession()" class="session-form">
+
+      <div class="form-field">
+        <label for="sessionTitle">Session title</label>
+
+        <input
+          id="sessionTitle"
+          type="text"
+          name="newTitle"
+          [(ngModel)]="newTitle"
+          placeholder="e.g. Angular Lifecycle Hooks"
+          required
+          maxlength="100">
+      </div>
+
+      <div class="form-field">
+        <label for="sessionDescription">Description</label>
+
+        <textarea
+          id="sessionDescription"
+          name="newDescription"
+          [(ngModel)]="newDescription"
+          placeholder="What do you want to learn in this session?"
+          rows="3"
+          maxlength="500">
+        </textarea>
+      </div>
+
+      <div class="form-actions">
+        <span class="form-hint">* Session title is required.</span>
+
+        <button
+          type="submit"
+          class="add-button"
+          [disabled]="!newTitle.trim()">
+          <span>＋</span>
+          Add session
+        </button>
+      </div>
+
+    </form>
+
+  </section>
+
+  <!-- Session List -->
+  <section class="sessions-list-section">
+
+    <div class="list-heading">
+      <div>
+        <span class="section-eyebrow">YOUR LEARNING PLAN</span>
+        <h2>All sessions</h2>
+        <p>Manage and update your learning activities.</p>
+      </div>
+
+      <span class="session-count">
+        {{ filteredSessions().length }} sessions
+      </span>
+    </div>
+
+    <!-- Search and Filters -->
+    <div class="toolbar">
+
+      <div class="search-box">
+        <span class="search-icon">⌕</span>
+
+        <input
+          type="text"
+          placeholder="Search sessions..."
+          [ngModel]="searchTerm()"
+          (ngModelChange)="searchTerm.set($event)"
+          [ngModelOptions]="{standalone: true}">
+      </div>
+
+      <div class="filter-tabs">
+
+        <button
+          type="button"
+          [class.active]="activeFilter() === 'all'"
+          (click)="setFilter('all')">
+          All
+        </button>
+
+        <button
+          type="button"
+          [class.active]="activeFilter() === 'completed'"
+          (click)="setFilter('completed')">
+          Completed
+        </button>
+
+        <button
+          type="button"
+          [class.active]="activeFilter() === 'pending'"
+          (click)="setFilter('pending')">
+          Pending
+        </button>
+
+      </div>
+
+    </div>
+
+    <!-- Session Cards -->
+    @if (filteredSessions().length > 0) {
+
+      <div class="sessions-grid">
+
+        @for (session of filteredSessions(); track session.id) {
+
+          <article class="session-card">
+
+            @if (editingId() === session.id) {
+
+              <!-- Edit Form -->
+              <div class="edit-form">
+
+                <div class="card-top">
+                  <span class="edit-label">EDIT SESSION</span>
+                  <span class="edit-indicator">● Editing</span>
+                </div>
+
+                <div class="form-field">
+                  <label>Session title</label>
+
+                  <input
+                    type="text"
+                    name="editTitle"
+                    [(ngModel)]="editTitle"
+                    maxlength="100">
+                </div>
+
+                <div class="form-field">
+                  <label>Description</label>
+
+                  <textarea
+                    name="editDescription"
+                    [(ngModel)]="editDescription"
+                    rows="3"
+                    maxlength="500">
+                  </textarea>
+                </div>
+
+                <div class="edit-actions">
+
+                  <button
+                    type="button"
+                    class="cancel-button"
+                    (click)="cancelEdit()">
+                    Cancel
+                  </button>
+
+                  <button
+                    type="button"
+                    class="save-button"
+                    [disabled]="!editTitle.trim()"
+                    (click)="saveEdit()">
+                    Save changes
+                  </button>
+
+                </div>
+
+              </div>
+
+            } @else {
+
+              <!-- Normal Session Card -->
+              <div class="card-top">
+
+                <div
+                  class="session-card-icon"
+                  [class.completed-icon]="session.completed">
+                  {{ session.completed ? '✓' : '▤' }}
+                </div>
+
+                <span
+                  class="status-badge"
+                  [class.completed-badge]="session.completed"
+                  [class.pending-badge]="!session.completed">
+                  {{ session.completed ? 'Completed' : 'Pending' }}
+                </span>
+
+              </div>
+
+              <div class="session-card-content">
+
+                <h3>{{ session.title }}</h3>
+
+                <p>
+                  {{ session.description || 'No description added yet.' }}
+                </p>
+
+              </div>
+
+              <div class="card-divider"></div>
+
+              <div class="session-card-footer">
+
+                <button
+                  type="button"
+                  class="completion-button"
+                  [class.mark-pending]="session.completed"
+                  (click)="toggleSession(session.id)">
+
+                  <span>{{ session.completed ? '↺' : '✓' }}</span>
+
+                  {{ session.completed ? 'Mark as pending' : 'Mark as completed' }}
+
+                </button>
+
+                <div class="card-actions">
+
+                  <button
+                    type="button"
+                    class="icon-button edit-button"
+                    title="Edit session"
+                    aria-label="Edit session"
+                    (click)="startEditing(session)">
+                    ✎
+                  </button>
+
+                  <button
+                    type="button"
+                    class="icon-button delete-button"
+                    title="Delete session"
+                    aria-label="Delete session"
+                    (click)="deleteSession(session.id)">
+                    ×
+                  </button>
+
+                </div>
+
+              </div>
+
+            }
+
+          </article>
+
+        }
+
+      </div>
+
+    } @else {
+
+      <!-- Empty State -->
+      <div class="empty-state">
+
+        <div class="empty-icon">⌕</div>
+
+        @if (sessions().length === 0) {
+
+          <h3>No learning sessions yet</h3>
+          <p>Create your first session to start organising your learning journey.</p>
+
+        } @else {
+
+          <h3>No sessions found</h3>
+          <p>Try another search term or change the selected filter.</p>
+
+        }
+
+      </div>
+
+    }
+
+  </section>
+
+</div>

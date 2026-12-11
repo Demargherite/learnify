@@ -1,0 +1,435 @@
+<div class="progress-page">
+  @if (loading()) {
+    <div class="api-status" role="status">Loading progress...</div>
+  }
+  @if (error()) {
+    <div class="api-error" role="alert">{{ error() }}</div>
+  }
+
+  <!-- PAGE HEADER -->
+  <section class="page-heading">
+
+    <div>
+      <span class="eyebrow">YOUR LEARNING PERFORMANCE</span>
+
+      <h1>Progress Analytics</h1>
+
+      <p>
+        Track your learning journey, monitor achievements and understand your progress.
+      </p>
+    </div>
+
+    <div class="heading-icon">
+      <span>↗</span>
+    </div>
+
+  </section>
+
+
+  <!-- STATISTICS CARDS -->
+  <section class="stats-grid">
+
+    <!-- TOTAL SESSIONS -->
+    <div class="stat-card">
+
+      <div class="stat-top">
+        <div class="stat-icon purple">
+          <span>▤</span>
+        </div>
+
+        <span class="stat-label">TOTAL SESSIONS</span>
+      </div>
+
+      <h2>{{ totalSessions }}</h2>
+
+      <p>Learning activities created</p>
+
+    </div>
+
+
+    <!-- COMPLETED -->
+    <div class="stat-card">
+
+      <div class="stat-top">
+        <div class="stat-icon green">
+          <span>✓</span>
+        </div>
+
+        <span class="stat-label">COMPLETED</span>
+      </div>
+
+      <h2>{{ completedSessions }}</h2>
+
+      <p>Successfully completed sessions</p>
+
+    </div>
+
+
+    <!-- PENDING -->
+    <div class="stat-card">
+
+      <div class="stat-top">
+        <div class="stat-icon orange">
+          <span>◷</span>
+        </div>
+
+        <span class="stat-label">PENDING</span>
+      </div>
+
+      <h2>{{ pendingSessions }}</h2>
+
+      <p>Sessions waiting to be completed</p>
+
+    </div>
+
+
+    <!-- COMPLETION RATE -->
+    <div class="stat-card">
+
+      <div class="stat-top">
+        <div class="stat-icon blue">
+          <span>↗</span>
+        </div>
+
+        <span class="stat-label">COMPLETION RATE</span>
+      </div>
+
+      <h2>{{ progressPercentage }}%</h2>
+
+      <p>Overall learning completion</p>
+
+    </div>
+
+  </section>
+
+
+  <!-- MAIN ANALYTICS -->
+  <section class="analytics-grid">
+
+    <!-- WEEKLY ACTIVITY CHART -->
+    <div class="analytics-card weekly-card">
+
+      <div class="card-heading">
+
+        <div>
+          <h2>Weekly Learning Activity</h2>
+
+          <p>Number of sessions created over the last 7 days.</p>
+        </div>
+
+        <span class="chart-badge">
+          Last 7 days
+        </span>
+
+      </div>
+
+
+      <div class="weekly-summary">
+
+        <div>
+          <h3>{{ totalWeeklyActivity }}</h3>
+          <span>Sessions this week</span>
+        </div>
+
+        <div class="activity-indicator">
+          <span class="activity-dot"></span>
+          Weekly activity
+        </div>
+
+      </div>
+
+
+      <div class="bar-chart">
+
+        @for (day of weeklyActivity(); track day.label) {
+
+          <div class="bar-column">
+
+            <div class="bar-value">
+              {{ day.count }}
+            </div>
+
+            <div class="bar-track">
+
+              <div
+                class="bar-fill"
+                [style.height.%]="
+                  day.count > 0
+                    ? (day.count / maxWeeklyActivity) * 100
+                    : 0
+                "
+              ></div>
+
+            </div>
+
+            <span class="bar-label">
+              {{ day.label }}
+            </span>
+
+          </div>
+
+        }
+
+      </div>
+
+    </div>
+
+
+    <!-- COMPLETION OVERVIEW -->
+    <div class="analytics-card completion-card">
+
+      <div class="card-heading">
+
+        <div>
+          <h2>Completion Overview</h2>
+
+          <p>Your overall learning performance.</p>
+        </div>
+
+      </div>
+
+
+      <div class="progress-ring-container">
+
+        <div
+          class="progress-ring"
+          [style.background]="
+            'conic-gradient(#9585ff ' +
+            progressPercentage +
+            '%, #30313e ' +
+            progressPercentage +
+            '%)'
+          "
+        >
+
+          <div class="ring-inner">
+
+            <h2>{{ progressPercentage }}%</h2>
+
+            <span>Completed</span>
+
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <div class="completion-details">
+
+        <div class="completion-item">
+
+          <div class="completion-label">
+
+            <span class="legend-dot completed-dot"></span>
+
+            <span>Completed</span>
+
+          </div>
+
+          <strong>{{ completedSessions }}</strong>
+
+        </div>
+
+
+        <div class="completion-item">
+
+          <div class="completion-label">
+
+            <span class="legend-dot pending-dot"></span>
+
+            <span>Pending</span>
+
+          </div>
+
+          <strong>{{ pendingSessions }}</strong>
+
+        </div>
+
+      </div>
+
+
+      <div class="completion-message">
+
+        @if (totalSessions === 0) {
+
+          <p>Start adding learning sessions to see your progress.</p>
+
+        } @else if (progressPercentage === 100) {
+
+          <p>Excellent work! You've completed all your learning sessions.</p>
+
+        } @else if (progressPercentage >= 70) {
+
+          <p>Great progress! Keep going to complete your remaining sessions.</p>
+
+        } @else if (progressPercentage >= 40) {
+
+          <p>You're making progress. Stay consistent with your learning goals.</p>
+
+        } @else {
+
+          <p>Every small step counts. Keep working towards your learning goals.</p>
+
+        }
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- SESSION BREAKDOWN -->
+  <section class="analytics-card breakdown-card">
+
+    <div class="card-heading">
+
+      <div>
+        <h2>Learning Session Breakdown</h2>
+
+        <p>Overview of your completed and pending activities.</p>
+      </div>
+
+      <span class="total-badge">
+        {{ totalSessions }} Total
+      </span>
+
+    </div>
+
+
+    <div class="breakdown-content">
+
+      <div class="breakdown-row">
+
+        <div class="breakdown-info">
+
+          <div class="breakdown-title">
+            <span class="legend-dot completed-dot"></span>
+            <span>Completed Sessions</span>
+          </div>
+
+          <strong>{{ completedSessions }} / {{ totalSessions }}</strong>
+
+        </div>
+
+
+        <div class="breakdown-track">
+
+          <div
+            class="breakdown-fill completed-fill"
+            [style.width.%]="completedPercentage"
+          ></div>
+
+        </div>
+
+      </div>
+
+
+      <div class="breakdown-row">
+
+        <div class="breakdown-info">
+
+          <div class="breakdown-title">
+            <span class="legend-dot pending-dot"></span>
+            <span>Pending Sessions</span>
+          </div>
+
+          <strong>{{ pendingSessions }} / {{ totalSessions }}</strong>
+
+        </div>
+
+
+        <div class="breakdown-track">
+
+          <div
+            class="breakdown-fill pending-fill"
+            [style.width.%]="pendingPercentage"
+          ></div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- RECENT SESSIONS -->
+  <section class="analytics-card recent-card">
+
+    <div class="card-heading">
+
+      <div>
+        <h2>Recent Learning Sessions</h2>
+
+        <p>Your latest learning activities.</p>
+      </div>
+
+      <a routerLink="/sessions" class="view-all">
+        View All <span>→</span>
+      </a>
+
+    </div>
+
+
+    @if (recentSessions.length > 0) {
+
+      <div class="recent-list">
+
+        @for (session of recentSessions; track session.id) {
+
+          <div class="recent-item">
+
+            <div class="recent-icon">
+              <span>▤</span>
+            </div>
+
+
+            <div class="recent-info">
+
+              <h3>{{ session.title }}</h3>
+
+              <p>{{ session.description || 'No description provided.' }}</p>
+
+            </div>
+
+
+            <span
+              class="status-badge"
+              [class.status-completed]="session.completed"
+              [class.status-pending]="!session.completed"
+            >
+
+              {{ session.completed ? 'Completed' : 'Pending' }}
+
+            </span>
+
+          </div>
+
+        }
+
+      </div>
+
+    } @else {
+
+      <div class="empty-state">
+
+        <div class="empty-icon">▤</div>
+
+        <h3>No learning sessions yet</h3>
+
+        <p>Create your first learning session to start tracking your progress.</p>
+
+        <a routerLink="/sessions" class="empty-button">
+          Create Learning Session
+        </a>
+
+      </div>
+
+    }
+
+  </section>
+
+</div>

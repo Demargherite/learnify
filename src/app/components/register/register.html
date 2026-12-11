@@ -1,0 +1,29 @@
+<div class="auth-page">
+  <section class="auth-card">
+    <div class="auth-brand">L</div>
+    <h1>Create account</h1>
+    <p>Start organising your learning journey.</p>
+
+    @if (error) {
+      <div class="auth-error" role="alert">{{ error }}</div>
+    }
+
+    <form (ngSubmit)="submit()">
+      <label for="registerName">Name</label>
+      <input id="registerName" name="name" [(ngModel)]="name" autocomplete="name" required>
+
+      <label for="registerEmail">Email</label>
+      <input id="registerEmail" name="email" type="email" [(ngModel)]="email" autocomplete="email" required>
+
+      <label for="registerPassword">Password</label>
+      <input id="registerPassword" name="password" type="password" [(ngModel)]="password" autocomplete="new-password" required>
+
+      <label for="registerConfirmPassword">Confirm password</label>
+      <input id="registerConfirmPassword" name="confirmPassword" type="password" [(ngModel)]="confirmPassword" autocomplete="new-password" required>
+
+      <button type="submit" [disabled]="loading">{{ loading ? 'Creating account...' : 'Create account' }}</button>
+    </form>
+
+    <p class="auth-switch">Already have an account? <a routerLink="/login">Sign in</a></p>
+  </section>
+</div>

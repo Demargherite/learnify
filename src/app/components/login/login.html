@@ -1,0 +1,23 @@
+<div class="auth-page">
+  <section class="auth-card">
+    <div class="auth-brand">L</div>
+    <h1>Welcome back</h1>
+    <p>Sign in to continue to your learning workspace.</p>
+
+    @if (error) {
+      <div class="auth-error" role="alert">{{ error }}</div>
+    }
+
+    <form (ngSubmit)="submit()">
+      <label for="loginEmail">Email</label>
+      <input id="loginEmail" name="email" type="email" [(ngModel)]="email" autocomplete="email" required>
+
+      <label for="loginPassword">Password</label>
+      <input id="loginPassword" name="password" type="password" [(ngModel)]="password" autocomplete="current-password" required>
+
+      <button type="submit" [disabled]="loading">{{ loading ? 'Signing in...' : 'Sign in' }}</button>
+    </form>
+
+    <p class="auth-switch">New to Learnify? <a routerLink="/register">Create an account</a></p>
+  </section>
+</div>

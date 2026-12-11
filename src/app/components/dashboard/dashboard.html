@@ -1,0 +1,284 @@
+<div class="dashboard-container">
+  @if (loading()) {
+    <div class="api-status" role="status">Loading analytics...</div>
+  }
+  @if (error()) {
+    <div class="api-error" role="alert">{{ error() }}</div>
+  }
+
+  <!-- Welcome -->
+  <section class="welcome-section">
+    <div>
+      <span class="eyebrow">YOUR LEARNING SPACE</span>
+      <h1>Welcome back! <span class="wave">✦</span></h1>
+      <p>Keep learning, stay consistent and make progress every day.</p>
+    </div>
+
+    <a routerLink="/sessions" class="primary-button">
+      <span>＋</span> New session
+    </a>
+  </section>
+
+  <!-- Statistics -->
+  <section class="stats-grid">
+
+    <article class="stat-card">
+      <div class="stat-top">
+        <div class="stat-icon purple-icon">▤</div>
+        <span class="stat-label">All sessions</span>
+      </div>
+      <div class="stat-value">{{ totalSessions }}</div>
+      <p class="stat-description">Your total learning sessions</p>
+    </article>
+
+    <article class="stat-card">
+      <div class="stat-top">
+        <div class="stat-icon green-icon">✓</div>
+        <span class="stat-label">Completed</span>
+      </div>
+      <div class="stat-value">{{ completedSessions }}</div>
+      <p class="stat-description">Sessions successfully completed</p>
+    </article>
+
+    <article class="stat-card">
+      <div class="stat-top">
+        <div class="stat-icon orange-icon">◷</div>
+        <span class="stat-label">Pending</span>
+      </div>
+      <div class="stat-value">{{ pendingSessions }}</div>
+      <p class="stat-description">Sessions left to complete</p>
+    </article>
+
+    <article class="stat-card">
+      <div class="stat-top">
+        <div class="stat-icon blue-icon">↗</div>
+        <span class="stat-label">Completion rate</span>
+      </div>
+      <div class="stat-value">{{ progress }}%</div>
+      <p class="stat-description">Your overall learning progress</p>
+    </article>
+
+  </section>
+
+  <!-- Analytics -->
+  <section class="dashboard-grid">
+
+    <article class="panel analytics-panel">
+
+      <div class="panel-header">
+        <div>
+          <span class="section-eyebrow">ANALYTICS</span>
+          <h2>Learning overview</h2>
+          <p>Track your learning session progress.</p>
+        </div>
+
+        <span class="live-indicator">
+          <span></span> Live data
+        </span>
+      </div>
+
+      <div class="metric-tabs">
+        <button
+          type="button"
+          [class.active]="activeMetric() === 'all'"
+          (click)="selectMetric('all')">
+          All
+        </button>
+
+        <button
+          type="button"
+          [class.active]="activeMetric() === 'completed'"
+          (click)="selectMetric('completed')">
+          Completed
+        </button>
+
+        <button
+          type="button"
+          [class.active]="activeMetric() === 'pending'"
+          (click)="selectMetric('pending')">
+          Pending
+        </button>
+      </div>
+
+      <div class="chart-summary">
+        <div>
+          <span class="summary-label">{{ selectedMetricLabel }}</span>
+          <h3>{{ selectedMetricValue }}</h3>
+        </div>
+
+        <span class="summary-caption">Based on your saved sessions</span>
+      </div>
+
+      <div class="bar-chart">
+
+        @for (item of chartData; track item.label) {
+          <div class="chart-row">
+
+            <div class="chart-label">
+              <span>{{ item.label }}</span>
+              <strong>{{ item.value }}</strong>
+            </div>
+
+            <div class="chart-track">
+              <div
+                class="chart-bar"
+                [class.completed-bar]="item.color === 'completed'"
+                [class.pending-bar]="item.color === 'pending'"
+                [style.width.%]="item.percentage">
+              </div>
+            </div>
+
+          </div>
+        }
+
+      </div>
+
+      <div class="chart-legend">
+        <span><i class="legend-dot completed-dot"></i> Completed</span>
+        <span><i class="legend-dot pending-dot"></i> Pending</span>
+      </div>
+
+    </article>
+
+    <!-- Progress -->
+    <article class="panel progress-panel">
+
+      <div class="panel-header">
+        <div>
+          <span class="section-eyebrow">YOUR ACHIEVEMENT</span>
+          <h2>Overall progress</h2>
+          <p>Every small step counts.</p>
+        </div>
+      </div>
+
+      <div class="progress-ring-area">
+        <div
+          class="progress-ring"
+          [style.background]="
+            'conic-gradient(#9585ff ' + progress + '%, #30303d ' + progress + '%)'
+          ">
+
+          <div class="progress-ring-inner">
+            <strong>{{ progress }}%</strong>
+            <span>Completed</span>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="progress-details">
+        <div>
+          <span class="detail-dot purple-dot"></span>
+          <span>Completed sessions</span>
+          <strong>{{ completedSessions }}</strong>
+        </div>
+
+        <div>
+          <span class="detail-dot grey-dot"></span>
+          <span>Pending sessions</span>
+          <strong>{{ pendingSessions }}</strong>
+        </div>
+      </div>
+
+      <a routerLink="/progress" class="text-link">
+        View detailed analytics <span>→</span>
+      </a>
+
+    </article>
+
+  </section>
+
+  <!-- Recent Sessions -->
+  <section class="panel recent-panel">
+
+    <div class="panel-header recent-header">
+      <div>
+        <span class="section-eyebrow">YOUR ACTIVITY</span>
+        <h2>Recent learning sessions</h2>
+        <p>Keep track of what you have been learning.</p>
+      </div>
+
+      <a routerLink="/sessions" class="view-all-link">
+        View all <span>→</span>
+      </a>
+    </div>
+
+    @if (recentSessions.length > 0) {
+
+      <div class="session-list">
+
+        @for (session of recentSessions; track session.id) {
+          <div class="session-item">
+
+            <div
+              class="session-symbol"
+              [class.session-done]="session.completed">
+              {{ session.completed ? '✓' : '◷' }}
+            </div>
+
+            <div class="session-info">
+              <h3>{{ session.title }}</h3>
+              <p>{{ session.description || 'No description provided.' }}</p>
+            </div>
+
+            <span
+              class="status-badge"
+              [class.status-completed]="session.completed"
+              [class.status-pending]="!session.completed">
+              {{ session.completed ? 'Completed' : 'Pending' }}
+            </span>
+
+          </div>
+        }
+
+      </div>
+
+    } @else {
+
+      <div class="empty-state">
+        <div class="empty-icon">✦</div>
+        <h3>No learning sessions yet</h3>
+        <p>Start your learning journey by creating your first session.</p>
+
+        <a routerLink="/sessions" class="primary-button">
+          Create your first session
+        </a>
+      </div>
+
+    }
+
+  </section>
+
+  <!-- Quick Actions -->
+  <section class="quick-actions-section">
+
+    <div class="quick-heading">
+      <span class="section-eyebrow">GET STARTED</span>
+      <h2>Quick actions</h2>
+    </div>
+
+    <div class="quick-actions-grid">
+
+      <a routerLink="/sessions" class="quick-action-card">
+        <div class="quick-action-icon purple-icon">＋</div>
+        <div>
+          <h3>Add learning session</h3>
+          <p>Plan your next learning activity</p>
+        </div>
+        <span class="action-arrow">→</span>
+      </a>
+
+      <a routerLink="/notes" class="quick-action-card">
+        <div class="quick-action-icon blue-icon">▤</div>
+        <div>
+          <h3>Write a learning note</h3>
+          <p>Save important things you learn</p>
+        </div>
+        <span class="action-arrow">→</span>
+      </a>
+
+    </div>
+
+  </section>
+
+</div>
